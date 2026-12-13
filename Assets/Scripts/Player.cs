@@ -1,6 +1,7 @@
 using StarterAssets;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class Player : MonoBehaviour
 {
@@ -21,6 +22,8 @@ public class Player : MonoBehaviour
     public float bulletRandomRotation = 0f;
     float timerFire = 0f;
 
+    private Animator animator;
+
     public Texture2D[] cursors;
 
     public GameObject pausePanel;
@@ -38,6 +41,8 @@ public class Player : MonoBehaviour
         if (cursors.Length > 0) ApplyCursor(0);
         singleCrsAnimRate = cursorAnimRate / cursors.Length;
         currentCrsAnimRate = singleCrsAnimRate;
+
+        animator = GetComponent<Animator>();
     }
 
     void Update()
@@ -155,7 +160,7 @@ public class Player : MonoBehaviour
 
         Vector2 hotspot = new Vector2(tex.width / 2f, tex.height / 2f);
 
-        Cursor.SetCursor(tex, hotspot, CursorMode.Auto);
+        UnityEngine.Cursor.SetCursor(tex, hotspot, CursorMode.Auto);
     }
     #endregion
 
@@ -194,6 +199,7 @@ public class Player : MonoBehaviour
 
     void Shoot(GameObject bulletPrefab)
     {
+        animator.SetTrigger("Shoot");
         Instantiate(bulletPrefab, gun.transform.position, transform.rotation * Quaternion.Euler(0f, Random.Range(-bulletRandomRotation, bulletRandomRotation), 0f));
         gunScript.PlayShootSound();
     }

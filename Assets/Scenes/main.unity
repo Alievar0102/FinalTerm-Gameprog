@@ -304,6 +304,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &156204432
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -632,6 +635,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &188649588
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -761,7 +767,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 169c21edd0dfb5c4599865e02d114c7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombiePathfinding
-  target: {fileID: 490576249080936810}
+  target: {fileID: 1513005439}
 --- !u!195 &192099738
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -800,6 +806,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &192099740
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1304,6 +1313,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &302143978
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1472,6 +1484,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &302625092
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1700,6 +1715,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!114 &309880994
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1712,7 +1730,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 169c21edd0dfb5c4599865e02d114c7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombiePathfinding
-  target: {fileID: 490576249080936810}
+  target: {fileID: 1513005439}
 --- !u!195 &309880995
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -2464,7 +2482,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &598128544
 Transform:
   m_ObjectHideFlags: 0
@@ -2883,7 +2901,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 169c21edd0dfb5c4599865e02d114c7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombiePathfinding
-  target: {fileID: 490576249080936810}
+  target: {fileID: 1513005439}
 --- !u!195 &895086946
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -2922,6 +2940,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &895086948
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -3567,6 +3588,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &1083213996
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -3885,6 +3909,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &1306425691
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4074,6 +4101,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 1
   healthBar: {fileID: 1251468746}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!114 &1513005432
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4761,6 +4791,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 0
   healthBar: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!136 &1812848606
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -7298,6 +7331,9 @@ MonoBehaviour:
   timer: 0
   isPlayer: 1
   healthBar: {fileID: 1251468746}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!114 &7018120648232651043
 MonoBehaviour:
   m_ObjectHideFlags: 0

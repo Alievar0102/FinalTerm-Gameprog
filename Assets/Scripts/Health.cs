@@ -11,21 +11,28 @@ public class Health : MonoBehaviour
     public bool isPlayer = false;
     public Image healthBar;
 
-    //Logic logic;
+    [Header("Collision With Enemies")]
+    CharacterController playerController;
+    public LayerMask enemyLayer;
+    float hurtboxRadius = 0.7f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         maxHealth = health;
-        //logic = FindFirstObjectByType<Logic>();
+        if (isPlayer) playerController = GetComponent<CharacterController>();
+
     }
 
     // Update is called once per frame
     void FixedUpdate()
     {
-        if(timer >= 0)
+        if(timer >= 0) timer -= Time.fixedDeltaTime;
+        
+
+        if (isPlayer && timer <= 0 && playerController)
         {
-            timer -= Time.fixedDeltaTime;
+            CheckEnemyCollision();
         }
     }
 
@@ -68,11 +75,17 @@ public class Health : MonoBehaviour
         }
     }
 
-    private void OnControllerColliderHit(ControllerColliderHit hit)
+    void CheckEnemyCollision()
     {
-        if (isPlayer && hit.gameObject.CompareTag("Enemy"))
+        Vector3 point1 = transform.position + Vector3.up * hurtboxRadius;
+        Vector3 point2 = transform.position + Vector3.up * (playerController.height - hurtboxRadius);
+
+        Collider[] hitEnemies = Physics.OverlapCapsule(point1, point2, hurtboxRadius, enemyLayer);
+
+        if (hitEnemies.Length > 0)
         {
             Damage(1, 0.5f);
         }
     }
+
 }

@@ -10,14 +10,16 @@ public class Player : MonoBehaviour
     //[SerializeField] LayerMask layers;
     Camera mainCamera;
 
-    public GameObject bulletPrefab;
-    public GameObject gun;
+    [Header("Weapons")]
+    public Gun[] guns;              // 0 = HG, 1 = AR
+    int currentGun = 0;
+    GameObject gun;                 // senjata yang sedang dipegang
     Gun gunScript;
     bool isAiming = false;
     bool isFire = false;
+    bool firePressed = false;       // ada klik baru (untuk semi-auto)
     public float bulletRandomRotation = 0f;
     float timerFire = 0f;
-    public float fireRate = 2f;
 
     public Texture2D[] cursors;
 
@@ -25,22 +27,19 @@ public class Player : MonoBehaviour
     public GameObject winPanel;
     public GameObject gameOverPanel;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        cmController =  FindFirstObjectByType<CameraController>();
+        cmController = FindFirstObjectByType<CameraController>();
 
-        if(mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) mainCamera = Camera.main;
 
-        gunScript = gun.GetComponent<Gun>();
+        EquipGun(0); // mulai dengan HG
 
         if (cursors.Length > 0) ApplyCursor(0);
         singleCrsAnimRate = cursorAnimRate / cursors.Length;
         currentCrsAnimRate = singleCrsAnimRate;
-        
     }
 
-    // Update is called once per frame
     void Update()
     {
         aimMouse();
@@ -53,24 +52,31 @@ public class Player : MonoBehaviour
     private void FixedUpdate()
     {
         #region FIRE
-        if (timerFire >= fireRate)
+        if (timerFire < gunScript.fireRate)
         {
-            if (isFire) 
-            {
-                bulletRandomRotation = gunScript.bulletSpread * (isAiming ? 1f : gunScript.bulletSpreadMultiplier);
-                /*if (!isAiming) bulletRandomRotation = gunScript.bulletSpread * gunScript.bulletSpreadMultiplier;
-                else bulletRandomRotation = gunScript.bulletSpread;*/
-                Shoot(bulletPrefab);
-                timerFire = 0f;
-            }
-            else
-            {
-                timerFire = fireRate;
-            }
+            timerFire += Time.fixedDeltaTime;
         }
         else
         {
-            timerFire += Time.deltaTime;
+            // AR: cukup ditahan. HG: harus ada klik baru.
+            bool wantShoot = gunScript.isAutomatic ? isFire : firePressed;
+
+            if (wantShoot)
+            {
+                if (gunScript.CanShoot())
+                {
+                    bulletRandomRotation = gunScript.bulletSpread * (isAiming ? 1f : gunScript.bulletSpreadMultiplier);
+                    Shoot(gunScript.bulletPrefab);
+                    gunScript.UseAmmo();
+                }
+                else if (!gunScript.IsReloading)
+                {
+                    gunScript.PlayEmptySound(); // mag kosong: klik
+                }
+
+                timerFire = 0f;
+                firePressed = false;
+            }
         }
         #endregion
 
@@ -81,17 +87,17 @@ public class Player : MonoBehaviour
             if (timerCursor <= cursorAnimRate)
             {
                 timerCursor += Time.fixedDeltaTime;
-                if(timerCursor >= currentCrsAnimRate)
+                if (timerCursor >= currentCrsAnimRate)
                 {
                     currentCursor++;
-                    if(currentCrsAnimRate <= cursorAnimRate) currentCrsAnimRate += singleCrsAnimRate;
+                    if (currentCrsAnimRate <= cursorAnimRate) currentCrsAnimRate += singleCrsAnimRate;
                     ApplyCursor(currentCursor);
                 }
             }
         }
         else if (!isAiming && currentCursor > 0)
         {
-            if(timerCursor >= 0)
+            if (timerCursor >= 0)
             {
                 timerCursor -= Time.fixedDeltaTime;
                 if (timerCursor <= currentCrsAnimRate)
@@ -112,31 +118,14 @@ public class Player : MonoBehaviour
 
         Plane aimPlane = new Plane(Vector3.up, gun.transform.position);
 
-        /*
-        if (Physics.Raycast(ray, out RaycastHit hit, 100f, layers))
-        {
-            Debug.DrawLine(new Vector3(ray.origin.x, ray.origin.y + gun.transform.position.y, ray.origin.z), hit.point, Color.red);
-
-            Vector3 lookDirection = hit.point - transform.position;
-            lookDirection.y = 0f; // Keep the player looking horizontally
-
-            if (lookDirection.sqrMagnitude > 0.01f)
-            {
-                Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
-                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 10f);
-            }
-        }*/
-
         if (aimPlane.Raycast(ray, out float rayDistance))
         {
             Vector3 targetPoint = ray.GetPoint(rayDistance);
-            Vector3 aimDirection = (targetPoint - gun.transform.position).normalized;
 
             Debug.DrawLine(gun.transform.position, targetPoint, Color.red);
 
             Vector3 lookDirection = targetPoint - transform.position;
             lookDirection.y = 0f;
-
 
             if (lookDirection.sqrMagnitude > 0.01f)
             {
@@ -174,26 +163,54 @@ public class Player : MonoBehaviour
     void OnFire(InputValue value)
     {
         isFire = value.isPressed;
+        if (value.isPressed) firePressed = true; // catat klik untuk semi-auto
     }
+
+    void OnReload(InputValue value)
+    {
+        gunScript.StartReload();
+    }
+
+    void OnWeapon1(InputValue value) { EquipGun(0); }
+    void OnWeapon2(InputValue value) { EquipGun(1); }
+
+    void EquipGun(int index)
+    {
+        if (index < 0 || index >= guns.Length) return;
+        if (gunScript != null && index == currentGun) return; // sudah dipegang
+
+        currentGun = index;
+        for (int i = 0; i < guns.Length; i++)
+        {
+            guns[i].gameObject.SetActive(i == index);
+        }
+
+        gunScript = guns[index];
+        gun = gunScript.gameObject;
+        timerFire = 0f; // jeda kecil saat ganti senjata
+    }
+
+    public int CurrentGunIndex => currentGun; // dibaca HUD nanti
 
     void Shoot(GameObject bulletPrefab)
     {
         Instantiate(bulletPrefab, gun.transform.position, transform.rotation * Quaternion.Euler(0f, Random.Range(-bulletRandomRotation, bulletRandomRotation), 0f));
+        gunScript.PlayShootSound();
     }
     #endregion
 
     void OnCameraMove(InputValue value)
     {
-        if(cmController)
+        if (cmController)
         {
             position += value.Get<float>();
             if (position < 0) position = 3;
             else if (position > 3) position = 0;
 
-            if(position ==0) cmController.CameraChangeRotation(-45);
-            else if(position ==1) cmController.CameraChangeRotation(-135);
-            else if(position ==2) cmController.CameraChangeRotation(135);
-            else if(position ==3) cmController.CameraChangeRotation(45);
+            if (position == 0) cmController.CameraChangeRotation(-45);
+            else if (position == 1) cmController.CameraChangeRotation(-135);
+            else if (position == 2) cmController.CameraChangeRotation(135);
+            else if (position == 3) cmController.CameraChangeRotation(45);
         }
     }
 }

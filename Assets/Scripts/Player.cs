@@ -1,7 +1,9 @@
+using DG.Tweening;
 using StarterAssets;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
 
 public class Player : MonoBehaviour
 {
@@ -21,6 +23,15 @@ public class Player : MonoBehaviour
     bool firePressed = false;       // ada klik baru (untuk semi-auto)
     public float bulletRandomRotation = 0f;
     float timerFire = 0f;
+
+    [Header("Gun UI")]
+    public Sprite[] gunSprites;
+    public Image currentGunImg;
+    public TMP_Text ammoText;
+    public Image ammoFilled;
+    public Sprite[] circleSprite; //0 = Ammo, 1 = Reload
+    Animator gunUiAnim;
+    public TMP_Text magText;
 
     private Animator animator;
 
@@ -43,6 +54,8 @@ public class Player : MonoBehaviour
         currentCrsAnimRate = singleCrsAnimRate;
 
         animator = GetComponent<Animator>();
+
+        gunUiAnim = ammoFilled.GetComponent<Animator>();
     }
 
     void Update()
@@ -82,6 +95,23 @@ public class Player : MonoBehaviour
                 timerFire = 0f;
                 firePressed = false;
             }
+        }
+
+        currentGunImg.sprite = gunSprites[currentGun];
+        ammoText.text = gunScript.currentAmmo.ToString() + "/";
+        magText.text = (currentGun == 1) ? gunScript.currentMags.ToString() : "∞";
+
+        if(gunScript.IsReloading)
+        {
+            ammoFilled.fillAmount = 1f;
+            ammoFilled.sprite = circleSprite[1];
+            gunUiAnim.SetBool("isReloadingAnim", true);
+        }
+        else
+        {
+            ammoFilled.sprite = circleSprite[0];
+            ammoFilled.DOFillAmount((float)gunScript.currentAmmo / gunScript.magSize, 0.2f);
+            gunUiAnim.SetBool("isReloadingAnim", false);
         }
         #endregion
 
@@ -158,7 +188,7 @@ public class Player : MonoBehaviour
         Texture2D tex = cursors[index];
         if (tex == null) return;
 
-        Vector2 hotspot = new Vector2(tex.width / 2f, tex.height / 2f);
+        Vector2 hotspot = new Vector2(tex.width/3f, tex.height/3f);
 
         UnityEngine.Cursor.SetCursor(tex, hotspot, CursorMode.Auto);
     }

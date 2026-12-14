@@ -10,6 +10,9 @@ public class ZombiePathfinding : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null) target = player.transform;
+
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
     }

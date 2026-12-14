@@ -11,13 +11,13 @@ public class ZombiePathfinding : MonoBehaviour
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        //animator = GetComponent<Animator>();
+        animator = GetComponent<Animator>();
     }
 
     // Update is called once per frame
     void Update()
     {
         agent.SetDestination(target.position);
-        //animator.SetFloat("Speed", agent.velocity.magnitude);
+        animator?.SetFloat("Speed", agent.velocity.magnitude);
     }
 }
